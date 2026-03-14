@@ -1,0 +1,23 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Large data files — download locally via Kaggle (see README)
+data/*.csv
+data/*.rar
+data/*.zip
+
+# Output files (regenerate by running the script)
+output/*.csv
+
+# OS
+.DS_Store
+Thumbs.db
+output/*.csv
+output/*.png
+*.docx
+data.rar
+data.zip
+data/.Rhistory
