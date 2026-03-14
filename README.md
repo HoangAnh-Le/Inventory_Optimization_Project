@@ -1,142 +1,196 @@
 # 📦 Inventory Optimization & Health Audit
-### Beverage/Liquor Retail | R · ABC Segmentation · EOQ · Demand Forecasting
+**Supply Chain Analytics Portfolio Project** | R · ABC Segmentation · (s,Q) Policy · Shiny Dashboard
 
-**Author:** Hoang Anh Le (Haytham)  
-**Program:** Master of Business Analytics — University of Auckland (2025–Present)  
-**Specialisation:** Operations & Supply Chain Management  
-**Contact:** [LinkedIn](https://linkedin.com/in/hoanganhle-haytham) · [Email](mailto:hoanganhle.3004@gmail.com)
+> Turning 1M+ beverage retail transactions into an automated replenishment engine —
+> the same decision framework used by FMCG and beverage supply chains at scale.
 
 ---
 
-## 🎯 Project Overview
-
-This project applies core supply chain analytics to a real-world **liquor & beverage retail dataset** (1M+ transactions), addressing challenges directly relevant to wine and beverage distributors:
-
-| Business Problem | Analytical Solution |
-|---|---|
-| Which SKUs matter most? | ABC Segmentation (Pareto) |
-| How much to order & when? | Continuous Review (s, Q) Policy |
-| Are we at stockout risk? | Inventory Health Audit |
-| What does demand look like tomorrow? | Simple Exponential Smoothing (SES) |
-| What if warehousing costs rise 20%? | EOQ Cost Sensitivity Analysis |
+## 🔴 Live Interactive Dashboard
+👉 **[Open Dashboard](https://HoangAnh-Le.github.io/Inventory_Optimization/)**
+*(No R installation needed — runs in any browser)*
 
 ---
 
-## 📊 Key Findings
+## 🎯 Why This Project Is Relevant to Beverage & FMCG Supply Chains
 
-> *(Numbers below reflect the Iowa Liquor dataset — swap in your own CSVs to get live results)*
+This project uses **Iowa Liquor Sales data (1M+ transactions)** — structurally identical
+to the inventory challenges faced by Auckland-based beverage and FMCG companies:
 
-- **Class A brands** (~20% of SKUs) drive **~80% of revenue** — confirming Pareto principle in beverage retail
-- **Dead capital detected** in Class C inventory: turnover ratio < 1, meaning capital cycles slower than once per period
-- **EOQ shrinks ~5% for every 10% rise in holding costs** — critical insight for 3PL contract negotiations
-- **SES MAPE < 20%** for most Class A brands, indicating reliable short-term demand signals
+| Company | Relevance |
+|---------|-----------|
+| **Lion** | Multi-SKU beer, wine & spirits portfolio — same ABC segmentation challenges |
+| **Delegat Group** | Premium wine export — Class A SKU protection, lead time buffers |
+| **DB Breweries (Heineken NZ)** | Seasonal demand spikes → adaptive safety stock |
+| **Frucor Suntory** | FMCG replenishment — EOQ and reorder point logic |
+| **Fonterra** | Multi-tier supply chain — dead capital detection in slow-moving lines |
+
+**The core problem is universal:** Which SKUs need priority attention? Where is
+working capital trapped? What are the optimal reorder quantities per high-value line?
 
 ---
 
-## 🗂️ Project Structure
+## 🔬 Analytical Framework
+
+| Stage | Method | Business Output |
+|-------|--------|----------------|
+| **1. Prioritisation** | ABC Segmentation (algorithmic Pareto) | Class A/B/C labels per SKU |
+| **2. Capital Efficiency** | Inventory Turnover Ratio by category | Dead capital flags |
+| **3. Replenishment Policy** | Continuous Review (s, Q) model | Per-SKU reorder point + order qty |
+| **4. Demand Forecasting** | Simple Exponential Smoothing (α=0.3) | Next-day demand estimate |
+| **5. Stress Testing** | EOQ Cost Sensitivity (+10%, +20% holding) | Impact before cost changes hit |
+| **6. Health Audit** | Gap analysis: Actual stock vs optimal range | Traffic-light status per SKU |
+
+---
+
+## 📊 Key Parameters & Assumptions
 
 ```
-inventory-optimization/
-├── R/
-│   └── Inventory_Optimization_v3.R   # Main analysis script
-├── data/
-│   ├── README_data.md                # Data dictionary & download instructions
-│   └── (CSVs not included — see instructions below)
-├── output/
-│   ├── Final_Inventory_Audit_v3.csv
-│   ├── KPI_Scorecard_v3.csv
-│   ├── EOQ_Sensitivity_v3.csv
-│   ├── SES_Forecasts_v3.csv
-│   └── *.png                         # Exported charts
-└── README.md
+Lead Time        : 7 days
+Service Level    : 95%  (Z = 1.645)
+Holding Cost     : 20% of unit price per year
+Order Cost (K)   : $50 per purchase order
+SES Alpha        : 0.3
 ```
 
----
-
-## ⚙️ How to Run
-
-### Option A — With Real Data (Full Iowa Liquor Dataset)
-
-1. Download from Kaggle: [Iowa Liquor Sales](https://www.kaggle.com/datasets/residentmario/iowa-liquor-sales)
-2. Place these files in `/data/`:
-   - `SalesFINAL12312016.csv`
-   - `EndInvFINAL12312016.csv`
-   - `BegInvFINAL12312016.csv`
-3. Open `R/Inventory_Optimization_v3.R` in RStudio and click **Source**
-
-### Option B — Synthetic Data Demo (No Download Needed)
-
-Simply run the script without placing any CSVs in `/data/`. The script auto-detects missing files and generates a reproducible synthetic dataset (`set.seed(42)`) so all outputs are deterministic.
-
-```r
-# Install dependencies (first time only — script handles this automatically)
-source("R/Inventory_Optimization_v3.R")
-```
+All parameters are tunable from the Shiny dashboard sidebar — no hardcoding.
 
 ---
 
-## 🔧 Tunable Parameters
+## 📈 What the Dashboard Shows
 
-All assumptions are declared at the top of the script — no hunting through code:
+**Tab 1 — Overview KPIs**
+Total Class A SKUs, stockout risk count, overstocked count, dead capital flags
 
-| Parameter | Default | Description |
-|---|---|---|
-| `LEAD_TIME_DAYS` | 7 | Supplier lead time (days) |
-| `ORDER_COST_K` | $50 | Fixed cost per purchase order |
-| `SERVICE_LEVEL_Z` | 1.645 | 95% service level z-score |
-| `ANNUAL_HOLD_RATE` | 20% | Annual holding cost as % of unit price |
-| `SES_ALPHA` | 0.3 | Exponential smoothing weight |
+**Tab 2 — ABC Analysis**
+Revenue by category, Pareto cumulative curve, SKU count breakdown
 
----
+**Tab 3 — Inventory Policy**
+Per-brand EOQ, Safety Stock, Reorder Point table — filterable and downloadable
 
-## 📈 Methodology
+**Tab 4 — Demand Forecasting**
+SES forecast vs actual, MAPE by brand, top-3 Class A monthly trend overlay
 
-### ABC Segmentation
-Uses the `ABCanalysis` package's algorithmic Pareto cut (not a fixed 80/20 rule) to objectively classify brands into A (vital few), B (significant middle), and C (trivial many).
+**Tab 5 — Cost Sensitivity**
+EOQ response to +10%/+20% holding cost increase — stress test for procurement teams
 
-### Continuous Review (s, Q) Policy
-- **EOQ** minimises total ordering + holding cost: `Q* = √(2dK/h)`
-- **Safety stock** buffers against demand variability: `SS = Z · σ · √L`
-- **Reorder point** triggers replenishment: `s = d·L + SS`
+**Tab 6 — Health Audit**
+Traffic-light audit: Healthy ✅ / Overstocked ⚠️ / Stockout Risk 🚨 — with stock gap per SKU
 
-### Simple Exponential Smoothing (SES)
-Chosen over ARIMA/Prophet because:
-- With ~12 months of brand-level data, complex seasonal models risk over-fitting
-- SES is interpretable and widely used in S&OP planning
-- α = 0.3 weights recent demand ~3× more than observations from 10 periods ago
-- MAPE reported per brand for honest forecast accuracy disclosure
-
-### Cost Sensitivity Analysis
-Simulates ±10%/20% shifts in holding cost to quantify EOQ impact — a common scenario in inflationary environments or after 3PL contract renegotiations.
+**Tab 7 — Executive Report**
+Auto-generated HTML report with all results — downloadable for stakeholders
 
 ---
 
-## 📦 R Packages Used
+## 🛠️ Tech Stack
 
-| Package | Purpose |
-|---|---|
-| `readr` | Fast CSV ingestion |
+| Tool | Purpose |
+|------|---------|
+| `R` | Core analysis language |
 | `dplyr` / `tidyr` | Data wrangling |
-| `lubridate` | Date handling |
-| `ABCanalysis` | Algorithmic Pareto segmentation |
-| `ggplot2` | Publication-ready visualisations |
+| `ggplot2` / `patchwork` | Static visualisation |
 | `plotly` | Interactive charts |
-| `DT` | Interactive HTML tables |
-| `scales` | Axis formatting |
-| `here` | Reproducible file paths |
+| `ABCanalysis` | Algorithmic Pareto segmentation |
+| `shiny` / `bslib` | Interactive web dashboard |
+| `DT` | Filterable, downloadable data tables |
+| `ggrepel` | Non-overlapping chart labels |
 
 ---
 
-## 📄 Data Source
+## 🚀 Run It Yourself
 
-**Iowa Liquor Sales** — Iowa Department of Commerce (via Kaggle)  
-1,048,576+ transaction records · Fiscal Year 2016  
-[https://www.kaggle.com/datasets/residentmario/iowa-liquor-sales](https://www.kaggle.com/datasets/residentmario/iowa-liquor-sales)
+### Option A — Shiny Dashboard (Recommended)
+```r
+install.packages(c(
+  "shiny", "bslib", "bsicons", "dplyr", "tidyr", "readr",
+  "ggplot2", "plotly", "scales", "DT", "ABCanalysis", "htmltools"
+))
 
-*Note: This is a public government dataset used here for educational/portfolio purposes.*
+shiny::runApp("app.R")
+```
+
+### Option B — Static Analysis + Charts
+```r
+install.packages(c(
+  "readr", "dplyr", "tidyr", "ABCanalysis",
+  "ggplot2", "scales", "patchwork", "ggrepel", "here"
+))
+
+source("Inventory_Optimization_v4.R")
+```
+
+> **No data?** Both scripts fall back to a synthetic 120-brand dataset (set.seed=42)
+> so anyone can run the full analysis without the Kaggle source file.
+
+### Data Source (Optional)
+[Iowa Liquor Sales — Kaggle](https://www.kaggle.com/datasets/residentmario/iowa-liquor-sales)
+
+Place files in `data/`:
+```
+data/SalesFINAL12312016.csv
+data/EndInvFINAL12312016.csv
+data/BegInvFINAL12312016.csv
+```
 
 ---
 
-## 🙏 Acknowledgements
+## 📁 Repository Structure
 
-Built as a portfolio project to demonstrate supply chain analytics competency, with particular relevance to beverage distribution and wine industry operations in New Zealand.
+```
+Inventory_Optimization/
+│
+├── app.R                          ← Shiny dashboard (interactive)
+├── Inventory_Optimization_v4.R    ← Static analysis + 9-chart patchwork
+├── README.md
+├── .gitignore
+│
+├── output/                        ← Git-ignored, regenerated by scripts
+│   ├── dashboard_patchwork.png
+│   ├── Final_Inventory_Audit.csv
+│   ├── KPI_Scorecard.csv
+│   └── EOQ_Sensitivity_Analysis.csv
+│
+└── data/                          ← NOT committed (Kaggle CSVs)
+```
+
+---
+
+## 🧮 Core Formulas
+
+**Economic Order Quantity (EOQ)**
+```
+Q* = √(2 × D × K / h)
+D = daily demand  |  K = order cost  |  h = daily holding cost per unit
+```
+
+**Safety Stock**
+```
+SS = Z × σ_demand × √(Lead Time)
+Z = 1.645 at 95% service level  |  σ = std dev of daily demand
+```
+
+**Reorder Point**
+```
+s = (D × Lead Time) + Safety Stock
+```
+
+**Inventory Turnover Ratio**
+```
+ITR = Annual Sales Value / Ending Inventory Value
+ITR < 1.0  →  dead capital (stock costs more than it earns)
+```
+
+---
+
+## 👤 Author
+
+**Hoang Anh Le (Haytham)**
+Master of Business Analytics — Operations & Supply Chain Specialisation
+University of Auckland, 2025–Present | Auckland, New Zealand
+
+🔗 [LinkedIn](https://linkedin.com/in/hoanganhle-haytham) · 🐙 [GitHub](https://github.com/HoangAnh-Le)
+
+---
+
+*Add these topics in repo Settings → About:*
+`r` `supply-chain` `inventory-optimization` `abc-analysis` `eoq` `shiny` `fmcg` `demand-forecasting` `operations-research` `portfolio`
