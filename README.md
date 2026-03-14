@@ -7,7 +7,7 @@
 ---
 
 ## 🔴 Live Interactive Dashboard
-👉 **[Open Dashboard](https://HoangAnh-Le.github.io/Inventory_Optimization/)**
+👉 **[Open Dashboard](https://github.com/HoangAnh-Le/Inventory_Optimization)**
 *(No R installation needed — runs in any browser)*
 
 ---
